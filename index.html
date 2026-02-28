@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+
+  <style>
+    /* Overall Page */
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Title */
+    .title {
+      font-size: 2.5rem;
+      text-align: center;
+      color: #1e3a8a; /* deep blue */
+      margin: 50px 20px 30px 20px;
+      font-weight: 700;
+    }
+
+    /* Container */
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #ffffff;
+      padding: 30px 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    /* Form Inputs */
+    .form input {
+      width: 40%;
+      padding: 12px 15px;
+      margin: 10px 5px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form input:focus {
+      border-color: #1e3a8a;
+      box-shadow: 0 0 5px rgba(30, 58, 138, 0.3);
+    }
+
+    /* Add & Update Buttons */
+    .form button {
+      padding: 12px 25px;
+      margin-top: 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      color: #fff;
+    }
+
+    #additem {
+      background-color: #1e40af; /* blue */
+    }
+
+    #additem:hover {
+      background-color: #1e3a8a;
+    }
+
+    #updateitem {
+      background-color: #16a34a; /* green */
+      display: none;
+    }
+
+    #updateitem:hover {
+      background-color: #15803d;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      margin-top: 30px;
+      border-collapse: collapse;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 12px 15px;
+      text-align: center;
+    }
+
+    th {
+      background: #1e3a8a;
+      color: #fff;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    td {
+      background: #f8f9fa;
+      color: #212529;
+      font-weight: 500;
+    }
+
+    tr:hover td {
+      background: #e2e6ea;
+    }
+
+    /* Action Buttons in table */
+    td button {
+      padding: 6px 12px;
+      margin: 0 5px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      color: #fff;
+    }
+
+    td button:first-child {
+      background-color: #2563eb; /* edit button */
+    }
+
+    td button:first-child:hover {
+      background-color: #1e40af;
+    }
+
+    td button:last-child {
+      background-color: #dc2626; /* delete button */
+    }
+
+    td button:last-child:hover {
+      background-color: #b91c1c;
+    }
+  </style>
+
+  <body>
+    <div class="title">CRUD with LocalStorage</div>
+
+    <div class="container">
+      <div>
+        <form class="form" id="form-container">
+          <input
+            id="itemName"
+            type="text"
+            placeholder="Enter Item Name"
+            required
+          />
+
+          <input
+            type="text"
+            id="price"
+            placeholder="Enter the price"
+            required
+          />
+
+          <button
+            id="additem"
+            onclick="addItem()"
+            type="button"
+            class="full-width"
+          >
+            Add Item
+          </button>
+
+          <button
+            id="updateitem"
+            onclick="updateItem()"
+            type="button"
+            class="full-width"
+          >
+            Update Item
+          </button>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>S/N</th>
+              <th>ITEM</th>
+              <th>PRICE ($)</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="display"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      let items = [];
+
+      let k;
+
+      let localDetails = JSON.parse(localStorage.getItem("itemsList") || "[]");
+
+      if (localDetails.length > 0) {
+        items = localDetails;
+        displayInputs();
+      }
+
+      function addItem() {
+        let itemName = document.getElementById("itemName").value;
+        let price = document.getElementById("price").value;
+
+        if (itemName == "" && price == "") {
+          alert("Enter the Item and price");
+        } else if (itemName == "") {
+          alert("Enter the item Name");
+        } else if (price == "") {
+          alert("Enter the price");
+          console.log("okay o");
+        } else {
+          console.log("nice");
+          let UserObj = { itemName, price };
+          items.push(UserObj);
+          displayInputs();
+        }
+
+        document.getElementById("itemName").value = "";
+        document.getElementById("price").value = "";
+        localStorage.setItem("itemsList", JSON.stringify(items));
+      }
+
+      function displayInputs() {
+        let show = "";
+        for (let i in items) {
+          show += `
+        <tr>
+        <td>${Number(i) + 1}</td>
+        <td>${items[i].itemName}</td>
+        <td>${items[i].price}</td>
+        <td> <button onclick="editBtn(${i})">Edit</button>
+              <button onclick="deleteBtn(${i})">Delete</button></td>
+        </tr>
+        `;
+        }
+
+        document.getElementById("display").innerHTML = show;
+      }
+
+      function editBtn(i) {
+        document.getElementById("itemName").value = items[i].itemName;
+        document.getElementById("price").value = items[i].price;
+
+        document.getElementById("additem").style.display = "none";
+        document.getElementById("updateitem").style.display = "block";
+        k = i;
+
+        localStorage.setItem("itemsList", JSON.stringify(items));
+      }
+
+      function updateItem() {
+        let newName = document.getElementById("itemName").value;
+        let newPrice = document.getElementById("price").value;
+
+        items[k].itemName = newName;
+        items[k].price = newPrice;
+        localStorage.setItem("itemsList", JSON.stringify(items));
+        displayInputs();
+        document.getElementById("additem").style.display = "block";
+        document.getElementById("updateitem").style.display = "none";
+
+        document.getElementById("itemName").value = "";
+        document.getElementById("price").value = "";
+      }
+
+      function deleteBtn(i) {
+        items.splice(i, 1);
+        localStorage.setItem("itemsList", JSON.stringify(items));
+        displayInputs();
+      }
+    </script>
+  </body>
+</html>
